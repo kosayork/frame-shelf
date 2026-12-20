@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 3,
+  "ruleVersion": "frame-full-width-1",
+  "name": "木取り例 1800 × 1100",
+  "config": {
+    "structureType": "FRAME",
+    "width": 1800, "height": 1100, "depth": 300, "bays": 3,
+    "postSize": 30, "railSize": 30, "crossbarSize": 30,
+    "shelfThickness": 12, "shelfClearance": 1,
+    "crossbarOverhang": 30, "railOverhang": 30,
+    "shelfLevels": [150, 450, 750, 1050],
+    "materials": {
+      "assignments": { "post": "角材", "rail": "角材", "crossbar": "角材", "shelf": "合板" },
+      "stocks": [
+        {
+          "id": "example-timber", "name": "フレーム用", "materialId": "角材", "kind": "linear",
+          "length": 1820, "width": 30, "thickness": 30,
+          "kerf": 3, "trimStart": 5, "trimEnd": 5, "allowRotation": false
+        },
+        {
+          "id": "example-panel", "name": "棚板用", "materialId": "合板", "kind": "sheet",
+          "length": 1820, "width": 910, "thickness": 12,
+          "kerf": 3, "trimStart": 5, "trimEnd": 5, "allowRotation": false, "grainAxis": "length"
+        }
+      ]
+    }
+  }
+}

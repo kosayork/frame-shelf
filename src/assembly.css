@@ -1,0 +1,138 @@
+.standard-view, .standard-view .assembly-scene { height: 100% }
+.joint-open { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; white-space: nowrap; background: #fff; color: var(--green); border: 1px solid #c9dbd6; border-radius: 9px; padding: 10px 14px; font-size: 13px }
+.joint-open:hover { background: var(--soft) }
+.viewer:has(.joint-open) .hints { display: none }
+.viewer:has(.joint-open) .detail { position: absolute; bottom: 55px; min-width: max-content }
+.assembly { height: 100%; display: flex; flex-direction: column; background: #f3f6f5; font-size: 13px; color: #263734; overflow-y: auto }
+.assembly-head, .step-title, .phase-line, .step-meta, .step-actions, .joint-title { display: flex; gap: 8px; align-items: center }
+.assembly-head { justify-content: space-between; flex-wrap: wrap; padding: 12px var(--pad); border-bottom: 1px solid var(--line); background: white }
+.assembly small { font-size: 11px; color: var(--mute) }
+.assembly-head small { font-family: ui-monospace, monospace }
+.assembly-scene { position: relative; min-height: 290px; flex: 1 0 290px; overflow: hidden }
+.assembly-scene .viewer { height: 100%; position: absolute; inset: 0 }
+.step-heading, .step-footer { background: white; padding: 14px var(--pad); border-bottom: 1px solid var(--line) }
+.phase-line { margin-bottom: 16px; gap: 5px }
+.phase-line button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; height: 36px; border-radius: 8px; white-space: nowrap; color: #586964; background: #f4f6f6; font-size: 12px }
+.phase-line button:first-child { flex: 1.25 }
+.phase-line b { border-radius: 50%; width: 19px; line-height: 19px; background: white; font-size: 11px }
+.phase-line [aria-current] { background: var(--soft); color: var(--green); font-weight: 600 }
+.phase-line [aria-current] b { background: var(--green); color: white }
+.step-heading p, .assembly-paper p { font-size: 12px; line-height: 1.7; color: var(--mute); margin-top: 6px }
+.step-title h3, .assembly-paper h3 { font-size: 16px }
+.assembly select { background: #fff; padding: 4px 8px; border: 1px solid #d9e0dd; border-radius: 6px; color: var(--green); min-height: 32px }
+.step-title span { margin-left: auto; font-size: 12px; color: #506963; white-space: nowrap }
+.step-footer { border-top: 1px solid var(--line); border-bottom: 0 }
+.step-meta { justify-content: space-between; margin-bottom: 8px; font-size: 12px }
+.step-meta button, .step-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--green); font-weight: 600; min-height: 30px }
+.step-meta i, .joint-key i { display: inline-block; width: 11px; height: 11px; margin-right: 7px; border-radius: 3px; background: #ffb43f }
+.step-footer .ids { max-height: 82px; overflow: auto; margin-bottom: 10px }
+.step-actions { justify-content: space-between }
+.step-actions button { white-space: nowrap; border-radius: 7px; border: 1px solid #cedbd6; padding: 9px 13px }
+.step-actions button:last-child { background: var(--green); color: #fff; border-color: var(--green) }
+.step-actions svg { width: 16px; height: 16px }
+.step-actions small { color: #865922 }
+.assembly-paper { margin: 16px; overflow-y: auto; flex: 1; padding: var(--pad); border-radius: 12px; background: #fff; border: 1px solid var(--line); scrollbar-width: thin }
+.assembly-paper h4 { font-size: 14px; font-weight: 600; margin-top: 22px }
+.marking h4 span { font-weight: 400; font-size: 12px; color: var(--mute) }
+.assembly-paper table { font-size: 13px; margin: 10px 0; width: 100%; text-align: right; border-collapse: collapse; white-space: nowrap }
+.assembly-paper td, .assembly-paper th { padding: 10px 9px; border-bottom: 1px solid var(--line) }
+.assembly-paper th { font-weight: 500; color: #415b53 }
+.assembly-paper thead { background: #eef5f2 }
+.assembly-paper th:first-child { text-align: left }
+.assembly-paper .mark-scroll { overflow-x: auto }
+.joint-title .switcher { margin-left: auto }
+.joint-figure svg { display: block; margin: 8px auto; max-width: 630px; width: 100%; background: #fafbf9; border-radius: 10px }
+.joint-key { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 20px; padding-block: 12px; border-bottom: 1px solid var(--line); font-size: 12px }
+.joint-key div { display: flex; align-items: center; gap: 5px }
+.joint-key i { margin: 0 }
+.joint-key code { margin-left: auto; color: var(--mute) }
+.joint-facts { margin: 12px 0 }
+.assembly .joint-facts p { color: #2b443d; font-size: 13px }
+.verification dl { margin: 12px 0; gap: 7px }
+.verification .warning { margin-bottom: 16px }
+.verification .warning p { color: inherit; margin-top: 4px }
+.prep-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 }
+.prep-list label { display: flex; align-items: center; gap: 9px }
+.assembly .prep-list label { padding: 11px; background: #f4f7f6; border-radius: 7px; cursor: pointer }
+.prep-list input { accent-color: var(--green); width: 17px; height: 17px; flex-shrink: 0 }
+@container (max-width: 590px) {
+  .assembly-head { padding: 8px }
+  .assembly-head .switcher { width: 100% }
+  .assembly-head button { padding: 7px 2px; flex: 1; gap: 4px }
+  .assembly-head small { display: none }
+  .step-heading, .step-footer { padding: 10px 12px }
+  .phase-line { margin-bottom: 10px; gap: 3px }
+  .phase-line button { gap: 4px; font-size: 11px; flex-direction: column; height: 50px }
+  .phase-line b { width: 17px; line-height: 17px }
+  .step-title h3, .joint-title h3 { font-size: 14px }
+  .step-title, .joint-title { flex-wrap: wrap }
+  .step-actions { display: grid; grid-template-columns: 1fr 1fr }
+  .step-actions small { grid-row: 1; grid-column: span 2; text-align: center }
+  .assembly-paper { margin: 7px; padding: 12px }
+  .assembly-paper th, .assembly-paper td { padding: 10px 4px; font-size: 12px }
+  .assembly-paper .prep-list, .assembly-paper .joint-key { grid-template-columns: 1fr }
+  .joint-title .switcher button { padding-inline: 7px }
+  .assembly .assembly-scene { min-height: 335px; flex-basis: 335px }
+}
+@media (min-width: 901px) and (max-width: 1480px) {
+  .workspace-switch { margin-left: 12px }
+  .workspace-switch button { padding-inline: 9px }
+  .project input { max-width: 126px }
+}
+@media (min-width: 901px) and (max-width: 1350px) {
+  nav .file-button { width: 36px; padding: 0 }
+  nav .file-button span { display: none }
+  nav .primary, nav .reset { margin-left: 3px; padding-inline: 9px }
+}
+@media (min-width: 901px) and (max-width: 1220px) {
+  .workspace-switch button { padding-inline: 5px; gap: 3px }
+  nav .reset { font-size: 0; gap: 0; border: 0; padding: 0; width: 32px }
+  .project { padding-left: 8px; margin-left: 8px }
+  .project input { max-width: 98px }
+}
+@media (min-width: 901px) and (max-width: 1000px) {
+  nav .primary { font-size: 0; gap: 0 }
+}
+@media (max-width: 395px) {
+  .workspace-switch button { font-size: 11px }
+}
+.print-options .file-actions { margin: 14px 0 }
+.print-options label { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); cursor: pointer }
+.print-options input[type=checkbox] { accent-color: var(--green); min-width: 18px; height: 18px; padding: 0 }
+.print-options .file-actions button { min-height: 38px; display: flex; gap: 6px; align-items: center }
+.print-options .primary { background: var(--green); color: white }
+.print-options h2 button { padding: 7px }
+@page { margin-top: 17mm }
+@media print {
+  .report-meta { position: fixed; top: -10mm; width: 100%; font-size: 9pt; color: #355d53; display: flex; justify-content: space-between; border-bottom: 1px solid #c6d7cf; padding: 0 0 1mm }
+  .report-intro { display: flex; gap: 5mm; align-items: center; margin-block: 3mm }
+  .report-intro .iso { flex: 0 0 31%; width: 31%; height: 44mm; background: #faf8f5; border-radius: 2mm }
+  .report-intro p { font-size: 9.5pt; margin: 1mm 0 }
+  .report-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm }
+  .report-steps > div { break-inside: avoid; border: 1px solid #cfddd8; padding: 2mm 3mm; border-radius: 2mm }
+  .report-steps h4 { margin: 0; font-size: 10pt }
+  .report-steps .iso { width: 100%; height: 33mm; margin-top: 1mm }
+  .report .compact-steps .iso { height: 22mm }
+  .report-steps p { font-size: 9pt; margin: 1mm 0 }
+  .report .joint-figure svg { width: 90%; height: 87mm }
+  .report .verification dl { grid-template-columns: auto 1fr auto 1fr; gap: 2mm 4mm; margin: 2mm 0 }
+  .report .verification dd { text-align: left }
+  .report .verification .warning { padding: 2mm }
+  .report .marking h4 { margin-top: 4mm }
+  .report .marking th, .report .marking td { font-size: 10pt; padding: 1.4mm 2mm }
+  .report .paper-checks { break-inside: avoid }
+  .report .prep-list { margin: 3mm 0; gap: 1mm 4mm; font-size: 9.5pt }
+  .report .prep-list span { font-size: 13pt }
+  .report .print-page > svg { width: 97%; margin: auto }
+}
+
+@container (max-width: 525px) {
+  .assembly .viewer > .top-5.left-5 { position: static }
+  .assembly .viewer .view-title { position: absolute; left: 10px; top: 10px }
+  .assembly .viewer .projection { top: auto; bottom: 10px; left: 10px }
+  .assembly .viewer > .right-5.top-5 { right: 10px; top: 10px }
+  .assembly .viewer > .right-5.bottom-5 { flex-direction: row; bottom: 10px; right: 10px }
+  .assembly .viewer .axis { display: none }
+  .assembly .viewer .detail { position: absolute; bottom: 42px; width: max-content; max-width: 85cqw }
+  .assembly .viewer .legend { top: 56px; right: 10px }
+}

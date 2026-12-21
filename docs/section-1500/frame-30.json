@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 3,
+  "ruleVersion": "frame-full-width-1",
+  "name": "杉30角 1800 × 1500 × 400",
+  "config": {
+    "structureType": "FRAME",
+    "width": 1800,
+    "height": 1500,
+    "depth": 400,
+    "bays": 3,
+    "postSize": 30,
+    "railSize": 30,
+    "crossbarSize": 30,
+    "shelfThickness": 12,
+    "shelfClearance": 1,
+    "crossbarOverhang": 30,
+    "railOverhang": 30,
+    "shelfLevels": [
+      150,
+      580,
+      1010,
+      1440
+    ],
+    "materials": {
+      "assignments": {
+        "post": "杉",
+        "rail": "杉",
+        "crossbar": "杉",
+        "shelf": "合板"
+      },
+      "stocks": []
+    }
+  }
+}

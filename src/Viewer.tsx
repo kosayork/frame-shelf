@@ -1,3 +1,5 @@
+import { ScrewOverlay } from './ScrewOverlay'
+import type { Screw } from './screws'
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react'
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import { Edges, Grid, OrbitControls } from '@react-three/drei'
@@ -13,6 +15,7 @@ import { ImageExport, type Preview } from './render/ImageExport'
 import { cutSize } from './format'
 
 export interface ViewerProps {
+  screwView?: { pins: Screw[]; level: number }
   step?: { visible: Part[]; added: Set<Part>; phase: number }
   detail?: () => void
   name: string
@@ -28,7 +31,7 @@ type View = keyof typeof views
 type Controls = ComponentRef<typeof OrbitControls>
 type Action = 'in' | 'out' | 'fit'
 
-function Camera({ config, parts, joint, step, view, action, preview, figure }: Pick<ViewerProps, 'config' | 'parts' | 'joint' | 'step'> & {
+function Camera({ config, parts, joint, step, screwView, view, action, preview, figure }: Pick<ViewerProps, 'config' | 'parts' | 'joint' | 'step' | 'screwView'> & {
   view: View
   figure: FigureLayout | null
   action: React.RefObject<((op: Action) => void) | null>
@@ -41,7 +44,7 @@ function Camera({ config, parts, joint, step, view, action, preview, figure }: P
   const invalidate = useThree(state => state.invalidate)
   const gl = useThree(state => state.gl)
   const { width, height, depth, bays, postSize, crossbarSize, railSize, shelfThickness, railOverhang, crossbarOverhang } = config
-  const level = config.shelfLevels[0]
+  const level = config.shelfLevels[screwView?.level ?? 0]
   const post = parts.filter(p => p.role === 'post')[bays * 2]
   const { x, z } = post.origin
   const single = step?.phase === 1
@@ -124,15 +127,15 @@ function Board({ part, config, active, colored, added, select }: {
 }
 
 export default function Viewer(props: ViewerProps) {
-  const { config, parts, select, joint, step } = props
+  const { config, parts, select, joint, step, screwView } = props
   const visible = step?.visible ?? parts
   const selected = props.selected && visible.includes(props.selected) ? props.selected : undefined
   const [view, setView] = useState<View>('3Dビュー')
   const [perspective, setPerspective] = useState(false)
   const camera = useMemo(() => perspective ? new PerspectiveCamera() : new OrthographicCamera(), [perspective])
   const [compare, setCompare] = useState(false)
-  const figure = useMemo(() => compare && !joint && !step ? figureLayout(config, view === '右側面') : null,
-    [compare, config, joint, view, step])
+  const figure = useMemo(() => compare && !joint && !step && !screwView ? figureLayout(config, view === '右側面') : null,
+    [compare, config, joint, view, step, screwView])
   const [grid, setGrid] = useState(true)
   const [outerMeasures, setOuterMeasures] = useState(true)
   const [stepMeasures, setStepMeasures] = useState(false)
@@ -157,6 +160,7 @@ export default function Viewer(props: ViewerProps) {
         shadow-camera-bottom={-span} shadow-camera-far={span * 6} shadow-radius={3} />
       <directionalLight position={[span * 2, span, -span]} intensity={.85} />
       {visible.map(part => <Board key={part.id} added={!!step?.added.has(part)} config={config} part={part} active={selected?.id === part.id} colored={colored} select={select} />)}
+      {!!screwView?.pins.length && <ScrewOverlay pins={screwView.pins} config={config}/>}
       {figure && <Suspense fallback={null}><ScaleFigure layout={figure} /></Suspense>}
       {grid && <Grid args={[span * 6, span * 6]} position={[0, -h / 2 - .3, 0]}
         cellSize={100} sectionSize={500} cellColor="#cbd2d1" sectionColor="#b7bfbd"
@@ -170,7 +174,7 @@ export default function Viewer(props: ViewerProps) {
       <Guides config={config} />
     </svg>
     <div className="absolute top-5 left-5 flex gap-2">
-      {joint ? <div className="floating view-title"><Box size={17}/>右手前・1段目</div> :
+      {joint ? <div className="floating view-title"><Box size={17}/>右手前・{(screwView?.level ?? 0)+1}段目</div> :
         <label className="floating view-title relative">
           <Box size={17}/>{view}<ChevronDown size={14}/>
           <select aria-label="視点" value={view} className="absolute inset-0 opacity-0 w-full cursor-pointer"
@@ -182,10 +186,10 @@ export default function Viewer(props: ViewerProps) {
         <button aria-pressed={!perspective} onClick={() => setPerspective(false)} title="遠近感なしで寸法を確認">平行投影</button>
         <button aria-pressed={perspective} onClick={() => setPerspective(true)} title="遠近感を付けて表示">透視投影</button>
       </div>
-      {!step && <ImageExport figure={figure} preview={preview} name={props.name} config={config} parts={parts} joint={joint} />}
+      {!step && !screwView && <ImageExport figure={figure} preview={preview} name={props.name} config={config} parts={parts} joint={joint} />}
     </div>
     <div className="floating absolute top-5 right-5 flex">
-      {!joint && !step && <button className="compare" aria-label="人物比較" aria-pressed={compare}
+      {!joint && !step && !screwView && <button className="compare" aria-label="人物比較" aria-pressed={compare}
         title="身長170 cm・約60 kgの男性と比較" onClick={() => setCompare(!compare)}>
         <PersonStanding/><span>人物比較</span>
       </button>}
@@ -193,7 +197,7 @@ export default function Viewer(props: ViewerProps) {
       <button aria-label="床グリッド" title="床グリッド" aria-pressed={grid} onClick={() => setGrid(!grid)}><Grid2X2 /></button>
       <button aria-label="部材の色分け" title="部材の色分け" aria-pressed={colored} onClick={() => setColored(!colored)}><Palette /></button>
     </div>
-    {joint && props.detail && <button className="joint-open" onClick={props.detail}><Ruler size={16}/>寸法詳細を見る</button>}
+    {joint && !screwView && props.detail && <button className="joint-open" onClick={props.detail}><Ruler size={16}/>寸法詳細を見る</button>}
     {colored && <div className="absolute right-5 top-17 floating legend">
       {(Object.keys(labels) as Role[]).map(role => <span key={role}><i style={{ background: palette[role] }} />{labels[role]}</span>)}
     </div>}
@@ -209,7 +213,7 @@ export default function Viewer(props: ViewerProps) {
         <button aria-label="選択解除" onClick={() => select(null)}><X/></button>
       </div> : figure ? <div className="floating scale-info">
         <PersonStanding size={17}/>男性 {figureHeight / 10} cm・約60 kg<i/>棚の高さ {Number((h / 10).toFixed(4))} cm
-      </div> : !step && <div className="hints flex items-center gap-2">
+      </div> : !step && !screwView && <div className="hints flex items-center gap-2">
         <Mouse size={15}/>ドラッグで回転<i/>右ドラッグで移動<i/>スクロールで拡大縮小
       </div>}
     </div>

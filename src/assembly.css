@@ -136,3 +136,75 @@
   .assembly .viewer .detail { position: absolute; bottom: 42px; width: max-content; max-width: 85cqw }
   .assembly .viewer .legend { top: 56px; right: 10px }
 }
+
+/* Cedar trial joint */
+.screw-link { display:flex; align-items:center; justify-content:space-between; width:100%; padding:11px 13px; margin:16px 0; border-radius:8px; background:var(--soft); color:var(--green); font-weight:600; font-size:13px }
+.screw-link:hover { background:#daeee6 }
+.screw-mode .assembly-head { position:sticky; top:0; z-index:3 }
+.fast-head, .fast-filter, .fast-body > p { background:white; padding:12px var(--pad) }
+.fast-head h3 { font-size:15px }
+.trial-tag { color:#8a501c; background:#fff2dc; font-size:11px; padding:3px 7px; border-radius:5px }
+.fast-total { display:flex; align-items:center; justify-content:space-between; gap:10px; background:#edf6f2; border-radius:9px; padding:10px 15px; margin:10px 0; color:#174d3e }
+.fast-total b { font-size:21px; display:block; line-height:1.2 }
+.fast-total > div+div { font-size:13px; text-align:right }
+.fast-total small { font-size:11px; color:#49665f }
+.fast-controls, .fast-filter, .fast-controls label { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+.fast-controls label, .fast-shop label { margin-left:auto; font-size:12px }
+.fast-controls input { width:17px; height:17px; accent-color:var(--green) }
+.assembly.screw-mode .assembly-scene { min-height:340px; flex:0 0 clamp(340px,46vh,510px) }
+.fast-body { flex:none }
+.fast-filter { justify-content:center; padding-bottom:4px }
+.fast-filter button { display:flex; align-items:center; gap:5px; justify-content:center; padding:6px 11px; min-height:36px; border-radius:8px; border:1px solid var(--line); font-size:12px }
+.fast-filter button[aria-pressed=true] { background:var(--soft); border-color:#97c6b4; color:var(--green) }
+.fast-body > p { font-size:12px; text-align:center; color:var(--mute); padding-top:4px }
+.fast-figure { width:100%; max-width:610px; margin:8px auto; display:block; border-radius:9px; background:#f7f9f8 }
+.fast-key > div { display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--line); padding:10px 0 }
+.fast-key > div > strong { margin-left:auto; white-space:nowrap }
+.fast-key b, .fast-filter b { flex:none; border-radius:50%; text-align:center; width:21px; line-height:21px; color:white; font-size:12px }
+.fast-key p { margin:2px 0 0 }
+.fast-body .warning, .assembly-paper p.warning { color:#845119; margin-top:14px }
+.fast-shop { margin-top:16px }
+.fast-shop h4 { margin:0 }
+.fast-shop table, .fast-marks table { white-space:normal }
+@container (max-width: 495px) {
+  .assembly-head .switcher button { padding-inline:2px; gap:3px; min-height:34px }
+  .assembly-head .switcher svg { display:none }
+  .fast-head { padding:10px 12px }
+  .fast-filter { gap:4px; padding:9px 4px 5px }
+  .fast-filter button { padding:4px 6px; gap:3px; font-size:11px }
+  .fast-total { padding:8px }
+  .fast-total > div+div { font-size:12px }
+  .fast-controls { gap:5px }
+  .fast-controls .switcher button { padding-inline:7px }
+  .fast-key > div { font-size:12px; gap:6px }
+  .fast-body > p { font-size:11px; padding-inline:6px }
+  .fast-controls label { gap:4px }
+  .fast-shop .joint-title { flex-wrap:wrap }
+}
+@media print {
+  .fast-print { font-size:9pt }
+  .fast-print .fast-total { padding:1mm 3mm; margin:1mm 0 }
+  .fast-print .fast-total b { display:inline; font-size:13pt; margin-right:3mm }
+  .fast-print .fast-figure { width:120mm; margin:0 auto }
+  .fast-print .fast-key > div { padding:1mm 0; break-inside:avoid }
+  .fast-print .fast-key p { display:inline; margin-left:4mm }
+  .fast-print .fast-shop { margin-top:2mm; break-inside:avoid }
+  .fast-print .fast-marks { display:grid; grid-template-columns:1fr 1fr; gap:0 4mm }
+  .fast-print .fast-marks > p { grid-column:1/-1 }
+  .fast-print h4 { margin:2mm 0 0; font-size:10pt }
+  .fast-print td, .fast-print th { padding:1mm; font-size:9pt }
+  .fast-print table { margin:1mm 0; table-layout:auto }
+  .fast-print p { margin:1mm 0 }
+}
+@media print {
+  .report .compact-steps .iso { height:19mm }
+  .report .compact-steps > div { padding-block:1mm }
+  .report .compact-steps { gap:2mm }
+}
+.fast-jump { margin-left:auto; color:var(--green); font-size:12px; font-weight:600 }
+.fast-shop { scroll-margin-top:75px }
+@container (max-width:440px) {
+  .fast-head h3 { font-size:13px }
+  .fast-jump { font-size:11px }
+  .fast-head .joint-title { gap:5px }
+}

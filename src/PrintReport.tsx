@@ -1,3 +1,5 @@
+import { screwPlan } from './screws'
+import { ScrewInfo, ScrewMarks, Shopping, ScrewSummary, trialName, trialNote } from './ScrewDetails'
 import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { mm, dimensions, type FrameConfig, type Part } from './frame'
@@ -12,7 +14,7 @@ import { assemblyData, atStep, cautions, mark, provisional, revision } from './a
 import { Checklist, JointDetail, Marking, Verification } from './AssemblyDetails'
 import { FrameIllustration } from './FrameIllustration'
 
-type Props = { sections?: Sections; config: FrameConfig; name: string; parts: Part[]; warnings: string[] }
+type Props = { spare?: number; sections?: Sections; config: FrameConfig; name: string; parts: Part[]; warnings: string[] }
 
 // Keep a large report out of normal editing. Also support the browser's print shortcut.
 export function PrintReport(props: Props) {
@@ -72,7 +74,7 @@ function SheetCuts({ layout, index }: { layout: Layout; index: number }) {
   </>
 }
 
-export function ReportBody({ config, name, parts, warnings, sections = allSections, printedAt = new Date().toLocaleString('ja-JP') }: Props & { printedAt?: string }) {
+export function ReportBody({ spare = 10, config, name, parts, warnings, sections = allSections, printedAt = new Date().toLocaleString('ja-JP') }: Props & { printedAt?: string }) {
   const { spacing, innerDepth, boardDepth } = dimensions(config)
   const { stocks } = config.materials
   const { layouts, counts, missing } = planCuts(parts, stocks)
@@ -80,6 +82,7 @@ export function ReportBody({ config, name, parts, warnings, sections = allSectio
   const used = stocks.filter(s => counts.has(s.id))
   const groups = groupCutList(parts, true)
   const data = assemblyData(parts)
+  const screws = sections.assembly ? screwPlan(data) : null
   const notes = cautions(data, missing.length, warnings)
   const rev = revision(config)
   return <>
@@ -187,6 +190,14 @@ export function ReportBody({ config, name, parts, warnings, sections = allSectio
           <p className="report-alert">{notice}</p>
         </div>
       </section>
+      {screws && <section className="print-page fast-print">
+        <Heading name={name} title={trialName + '（試作）'}/>
+        <p className="report-alert">{trialNote}</p>
+        <ScrewSummary plan={screws}/>
+        <ScrewInfo plan={screws}/>
+        <Shopping plan={screws} spare={spare}/>
+        <ScrewMarks plan={screws}/>
+      </section>}
     </>}
   </>
 }

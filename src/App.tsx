@@ -1,3 +1,4 @@
+import { cedarTrial, screwPlan } from './screws'
 import { flushSync } from 'react-dom'
 import { allSections, PrintOptions } from './PrintOptions'
 import { useEffect, useMemo, useState } from 'react'
@@ -19,6 +20,7 @@ import { defaultName, readDraft, type Project } from './projects'
 const fallback = buildFrame(initial)
 
 export default function App() {
+  const [spare, setSpare] = useState(10)
   const [printOpen, setPrintOpen] = useState(false)
   const [sections, setSections] = useState(allSections)
   const [startup] = useState(readDraft)
@@ -49,6 +51,7 @@ export default function App() {
   const config = history[cursor]
   const { errors, warnings, parts } = useMemo(() => buildFrame(config), [config])
   const data = useMemo(() => assemblyData(parts.length ? parts : fallback.parts), [parts])
+  const screws = useMemo(() => parts.length ? screwPlan(data) : null, [parts, data])
   const rev = useMemo(() => revision(config), [config])
   const plan = useMemo(() => planCuts(parts, config.materials.stocks), [parts, config.materials.stocks])
   const missing = plan.missing.length
@@ -109,6 +112,7 @@ export default function App() {
       <Settings config={config} errors={errors} update={update} projectName={projectName}/>
       <div className="preview">
         <AssemblyView tab={mode === 'assembly' && !errors.length ? panel : null} switchTab={openAssembly}
+          applyTrial={() => update(cedarTrial(config))} {...{ screws, spare, setSpare }}
           detail={() => openAssembly('detail')} {...{ data, notes, rev, missing }} name={name} config={errors.length ? initial : config} parts={errors.length ? fallback.parts : parts}
           {...{ selected, select, joint }} hidden={(mode !== '3d' && mode !== 'assembly') || !!errors.length} />
         {mode === 'drawing' && !errors.length && <Drawing {...{ name, parts, selected, select, view }} changeView={setView}/>}
@@ -120,13 +124,13 @@ export default function App() {
           </div>
         </section>}
       </div>
-      <Parts {...{ config, parts, selected, select, notes, missing, joint, editMaterials }}/>
+      <Parts openScrews={() => openAssembly('screws')} screwCount={screws?.pins.length} {...{ config, parts, selected, select, notes, missing, joint, editMaterials }}/>
     </main>
     {printOpen && <PrintOptions initial={sections} rev={rev} close={() => setPrintOpen(false)} print={items => {
       flushSync(() => { setSections(items); setPrintOpen(false) })
       window.print()
     }}/>}
-    <PrintReport {...{ name, config, parts, warnings, sections }}/>
+    <PrintReport {...{ name, config, parts, warnings, sections, spare }}/>
     {editingMaterials && <MaterialSettings config={config} apply={materials => update({ materials })} close={() => setEditingMaterials(false)}/>}
   </div>
 }

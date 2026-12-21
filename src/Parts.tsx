@@ -36,6 +36,8 @@ function Sample({ role }: { role: Role }) {
 }
 
 interface PartsProps {
+  openScrews: () => void
+  screwCount?: number
   config: FrameConfig
   parts: Part[]
   selected?: Part
@@ -46,7 +48,7 @@ interface PartsProps {
   editMaterials: () => void
 }
 
-export function Parts({ config, parts, selected, select, notes, missing, joint, editMaterials }: PartsProps) {
+export function Parts({ openScrews, screwCount, config, parts, selected, select, notes, missing, joint, editMaterials }: PartsProps) {
   const [byRole, setByRole] = useState(true)
   const [expanded, setExpanded] = useState<string>()
   const groups = groupCutList(parts, byRole)
@@ -99,6 +101,9 @@ export function Parts({ config, parts, selected, select, notes, missing, joint, 
           <dt>前後の突出量</dt><dd>各 {mm(config.crossbarOverhang)}</dd>
           <dt>左右の突出量</dt><dd>各 {mm(config.railOverhang)}</dd>
         </dl>
+        <button className="screw-link" onClick={openScrews}>
+          {screwCount ? `ビス ${screwCount}本・副資材リスト` : '杉30角のビス接合を試す'} <span>→</span>
+        </button>
         <h3>確認状況</h3>
         <Verification total={parts.length} {...{ notes, missing }}/>
       </section>

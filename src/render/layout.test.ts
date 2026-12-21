@@ -6,9 +6,9 @@ describe('画像の書き出し', () => {
   it('部材の中心をプレビューと同じ座標系に置き、手前を正のZにする', () => {
     const parts = generateFrameParts(initial)
     const center = (id: string) => centerOf(parts.find(p => p.id === id)!, initial)
-    expect(center('P01-F')).toEqual([-510, 0, 125])
-    expect(center('P03-B')).toEqual([510, 0, -125])
-    expect(center('S01')).toEqual([0, -659, 0])
+    expect(center('P01-F')).toEqual([-525, 0, 130])
+    expect(center('P03-B')).toEqual([525, 0, -130])
+    expect(center('S01')).toEqual([0, -509, 0])
   })
   it('横長でも縦長でも縦横比を保ち、端末の上限を超えない', () => {
     expect(imageSize(1017, 976, 8192)).toEqual([2400, 2303])

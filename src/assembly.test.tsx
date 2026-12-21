@@ -12,7 +12,7 @@ const { config } = parseProject(JSON.stringify(example))
 const sample = buildFrame(config)
 const data = assemblyData(sample.parts)
 const varied = {
-  ...initial, width: 1910.25, bays: 4, postSize: 26, railSize: 32, crossbarSize: 27,
+  ...initial, width: 1790.25, height: 1800, bays: 4, postSize: 26, railSize: 32, crossbarSize: 27,
   shelfThickness: 12.5, railOverhang: 39.25, crossbarOverhang: 15.25, shelfClearance: 1.5,
   shelfLevels: [124.125, 580.5, 1570],
 }

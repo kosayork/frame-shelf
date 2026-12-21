@@ -1,4 +1,4 @@
-import { cedarTrial, screwPlan } from './screws'
+import { cedarTrial, screwPlan, trialNotice } from './screws'
 import { flushSync } from 'react-dom'
 import { allSections, PrintOptions } from './PrintOptions'
 import { useEffect, useMemo, useState } from 'react'
@@ -51,11 +51,12 @@ export default function App() {
   const config = history[cursor]
   const { errors, warnings, parts } = useMemo(() => buildFrame(config), [config])
   const data = useMemo(() => assemblyData(parts.length ? parts : fallback.parts), [parts])
-  const screws = useMemo(() => parts.length ? screwPlan(data) : null, [parts, data])
+  const screws = useMemo(() => parts.length ? screwPlan(config, data) : null, [config, parts, data])
   const rev = useMemo(() => revision(config), [config])
   const plan = useMemo(() => planCuts(parts, config.materials.stocks), [parts, config.materials.stocks])
   const missing = plan.missing.length
-  const notes = cautions(data, missing, warnings)
+  const pitchNote = parts.length ? trialNotice(config) : ''
+  const notes = cautions(data, missing, pitchNote ? [...warnings, pitchNote] : warnings)
   const selected = parts.find(p => p.id === id)
   function update(changes: Partial<FrameConfig>) {
     const next = [...history.slice(0, cursor + 1), { ...config, ...changes }].slice(-100)
@@ -109,7 +110,7 @@ export default function App() {
       </nav>
     </header>
     <main data-mode={mode}>
-      <Settings config={config} errors={errors} update={update} projectName={projectName}/>
+      <Settings config={config} errors={errors} trialNote={pitchNote} update={update} projectName={projectName}/>
       <div className="preview">
         <AssemblyView tab={mode === 'assembly' && !errors.length ? panel : null} switchTab={openAssembly}
           applyTrial={() => update(cedarTrial(config))} {...{ screws, spare, setSpare }}

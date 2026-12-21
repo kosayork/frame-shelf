@@ -1,11 +1,12 @@
 import { ChevronDown, Columns2, Layers, Minus, MoveHorizontal, Plus, Scaling, SlidersHorizontal, Trash2, UnfoldVertical } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { clearanceOptions, dimensions, evenLevels, mm, type Field, type FrameConfig, type Issue, type NumericField } from './frame'
+import { clearanceOptions, dimensions, evenLevels, mm, outerLimit, outerLimits, type Field, type FrameConfig, type Issue, type NumericField } from './frame'
 
 interface SettingsProps {
   projectName: React.ReactNode
   config: FrameConfig
   errors: Issue[]
+  trialNote: string
   update: (changes: Partial<FrameConfig>) => void
 }
 
@@ -26,10 +27,11 @@ function Stepper({ name, count, change }: { name: string; count: number; change:
   </div>
 }
 
-export function Settings({ config, errors, update, projectName }: SettingsProps) {
+export function Settings({ config, errors, trialNote, update, projectName }: SettingsProps) {
   const { shelfLevels: levels, height } = config
   const { stackHeight: stack, innerDepth, boardDepth } = dimensions(config)
   const canSpace = stack > 0 && Number.isFinite(stack + height) && height >= stack * levels.length
+  const otherErrors = errors.filter(error => outerLimit(error.field) === undefined)
   function addLevel(count: number) {
     if (count < levels.length) return update({ shelfLevels: levels.slice(0, -1) })
     // Preserve edited heights if a free interval can accommodate another assembly.
@@ -46,28 +48,35 @@ export function Settings({ config, errors, update, projectName }: SettingsProps)
       update({ shelfLevels: height >= count * stack ? evenLevels(config, count) : [...levels, levels.at(-1)! + stack] })
     }
   }
-  function input(field: Field, label: string, value: number, change: (n: number) => void) {
+  function input(field: Field, label: string, value: number, change: (n: number) => void, errorId?: string) {
     return <div className="number">
-      <input type="number" min="0" step="any" inputMode="decimal" aria-label={label}
+      <input type="number" min="0" max={outerLimit(field)} step="any" inputMode="decimal" aria-label={label}
         aria-invalid={errors.some(e => e.field === field)}
+        aria-describedby={errorId}
         value={Number.isFinite(value) ? value : ''} onChange={e => change(e.target.valueAsNumber)} />
       <span>mm</span>
     </div>
   }
   function field(field: NumericField, label: string) {
-    return <label className="field">{label}{input(field, label, config[field], n => update({ [field]: n }))}</label>
+    const error = outerLimit(field) === undefined ? undefined : errors.find(e => e.field === field)
+    const errorId = error ? `size-error-${field}` : undefined
+    return <label className="field">
+      {label}{input(field, label, config[field], n => update({ [field]: n }), errorId)}
+      {error && <span id={errorId} className="field-error" role="alert">{error.message}</span>}
+    </label>
   }
   return <aside className="settings pane">
     <h2><SlidersHorizontal size={18}/>設計設定</h2>
     <div className="settings-name">{projectName}</div>
-    {!!errors.length && <div className="mobile-errors" role="alert">
-      {errors.map(e => <p key={e.field}>{e.message}</p>)}
+    {!!otherErrors.length && <div className="mobile-errors" role="alert">
+      {otherErrors.map(e => <p key={e.field}>{e.message}</p>)}
     </div>}
     <Section icon={Scaling} title="基本寸法">
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 items-start gap-2">
         {field('width', '幅')}{field('height', '高さ')}{field('depth', '奥行き')}
       </div>
-      <p className="help">突出量を含む外寸です</p>
+      <p className="help">突出量を含む外寸です。上限は幅{outerLimits.width} × 高さ{outerLimits.height} × 奥行{outerLimits.depth} mmです。</p>
+      {trialNote && <p className="warning mt-2">{trialNote}</p>}
     </Section>
     <Section icon={Layers} title="棚の構成">
       <div className="grid grid-cols-2 gap-3">

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { buildFrame, initial, type FrameConfig } from './frame'
 import { assemblyData, revision } from './assembly'
-import { cedarTrial, fixings, screwPlan, withSpare } from './screws'
+import { cedarTrial, fixings, screwPlan, trialNotice, withSpare } from './screws'
 import { parseProject, serialize } from './projects'
 import { ReportBody } from './PrintReport'
 import { allSections, storeSections } from './PrintOptions'
@@ -13,7 +13,7 @@ const trial = { ...initial, ...cedarTrial(initial), width:1800, height:1500, dep
 function plan(config: FrameConfig) {
   const { parts, errors } = buildFrame(config)
   expect(errors).toEqual([])
-  return screwPlan(assemblyData(parts))
+  return screwPlan(config, assemblyData(parts))
 }
 
 describe('杉30角の片側接合', () => {
@@ -31,7 +31,7 @@ describe('杉30角の片側接合', () => {
   })
   it('全ビスが想定した木材だけを通り、長さ・沈み量・先端位置と方向が一致する', () => {
     const { parts } = buildFrame(trial)
-    const { pins } = screwPlan(assemblyData(parts))!
+    const { pins } = screwPlan(trial, assemblyData(parts))!
     const dims = ['x','y','z'] as const
     for (const { head,tip,kind,members } of pins) {
       const d = dims.find(k => head[k] !== tip[k])!
@@ -64,6 +64,26 @@ describe('杉30角の片側接合', () => {
       stocks:[],assignments:{...trial.materials.assignments,[role]:'角材'},
     }})).toBeNull()
   })
+  it('上限ちょうどは試作仕様の対象にし、外寸を超えた既存設計も形状を保持して読み込む', () => {
+    const maximum = { ...trial, height: 1800, depth: 450 }
+    expect(plan(maximum)?.pins).toHaveLength(128)
+    expect(trialNotice(maximum)).toBe('')
+    for (const [field, value] of [['width',1801], ['height',1801], ['depth',451]] as const) {
+      const over = { ...maximum, [field]: value }
+      const restored = parseProject(serialize({ name:'上限外の設計', config:over })).config
+      expect(restored[field]).toBe(value)
+      const frame = buildFrame(restored)
+      expect(frame.errors.map(e => e.field)).toEqual([field])
+      expect(frame.parts).toHaveLength(0)
+    }
+  })
+  it('芯々550 mmを超えたときは注意表示してビスの集計を続ける', () => {
+    const wide = { ...trial, bays:2 }
+    expect(trialNotice(wide)).toContain('825 mm')
+    expect(plan(wide)?.pins).toHaveLength(96)
+    expect(trialNotice(trial)).toBe('')
+    expect(trialNotice({ ...initial, width:1800 })).toBe('')
+  })
   it('保存形式・木取り用の規格を維持し、JSONで復元した場合も同じ位置・数量になる', () => {
     const restored = parseProject(serialize({ name:'杉30角', config:trial })).config
     expect(revision(restored)).toBe(revision(trial))
@@ -79,5 +99,8 @@ describe('杉30角の片側接合', () => {
     expect(print(trial)).toContain(renderToStaticMarkup(<Shopping plan={data} spare={15}/>))
     expect(print(trial,storeSections)).not.toContain(trialName)
     expect(print(initial)).not.toContain(trialName)
+    const wide = { ...trial, bays:2 }
+    expect(print(wide)).toContain(trialNotice(wide))
+    expect(print(wide,storeSections)).not.toContain(trialNotice(wide))
   })
 })

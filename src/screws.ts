@@ -1,5 +1,5 @@
 import type { Assembly } from './assembly'
-import type { FrameConfig, Part, Vec3 } from './frame'
+import { dimensions, mm, type FrameConfig, type Part, type Vec3 } from './frame'
 
 // A fixed trial joint. The model is an axis from the recessed head to the tip,
 // not a specification for threads, pilot holes or load capacity.
@@ -13,6 +13,22 @@ export const kinds = Object.keys(fixings) as Kind[]
 export type Screw = { kind: Kind; head: Vec3; tip: Vec3; members: Part[]; entry: number; remaining: number }
 const roles = ['post','crossbar','rail'] as const
 const side = 30
+
+const trialPitchLimit = 550
+
+function usesCedarTrialTimber(config: FrameConfig) {
+  return [config.postSize, config.crossbarSize, config.railSize].every(size => size === side) &&
+    roles.every(role => /^(杉|スギ|すぎ)材?$/.test(config.materials.assignments[role]))
+}
+
+export function trialNotice(config: FrameConfig) {
+  if (!usesCedarTrialTimber(config)) return ''
+  const { spacing } = dimensions(config)
+  return spacing > trialPitchLimit + 1e-8
+    ? `支柱の芯々間隔は ${mm(spacing)} mm で、試作の目安 ${trialPitchLimit} mm を超えています。本を載せる場合は列を増やし、間隔を短くしてください。`
+    : ''
+}
+
 export function cedarTrial(config: FrameConfig): Partial<FrameConfig> {
   const { materials } = config
   const assignments = { ...materials.assignments }
@@ -31,10 +47,8 @@ function axis(kind: Kind, start: Vec3, dim: keyof Vec3, sign: number, ...members
   return { kind, head, tip, members, entry, remaining: last.size[dim] - entry }
 }
 
-export function screwPlan({ units, rows }: Assembly) {
-  const wood = [units[0].front, units[0].left[0], rows[0].front]
-  if (!wood.every(p => p.cut.width === side && p.cut.thickness === side &&
-    /^(杉|スギ|すぎ)材?$/.test(p.materialId))) return null
+export function screwPlan(config: FrameConfig, { units, rows }: Assembly) {
+  if (!usesCedarTrialTimber(config)) return null
 
   const joints = units.flatMap((unit, station) => rows.flatMap((row, level) =>
     (['front','back'] as const).map(face => {

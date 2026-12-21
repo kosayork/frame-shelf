@@ -1,4 +1,4 @@
-import { fixings, kinds, type ScrewPlan, type Kind } from './screws'
+import { fixings, kinds, trialNotice, type ScrewPlan, type Kind } from './screws'
 import { ScrewSummary, ScrewMarks, ScrewInfo, Shopping, trialName, trialNote } from './ScrewDetails'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, CheckSquare, ChevronDown, Hammer, Drill, Ruler, ScanLine } from 'lucide-react'
@@ -24,6 +24,7 @@ export function AssemblyView({ screws, spare, setSpare, applyTrial, data, tab, s
   const [showPins, setShowPins] = useState(true)
   const [filter, setFilter] = useState<Kind | null>(null)
   const { parts, select, selected } = viewer
+  const pitchNotice = tab === 'screws' && screws ? trialNotice(viewer.config) : ''
   const [current, setCurrent] = useState(0)
   const [detailLevel, setDetailLevel] = useState(0)
   const [colored, setColored] = useState(true)
@@ -72,7 +73,7 @@ export function AssemblyView({ screws, spare, setSpare, applyTrial, data, tab, s
     </div>}
     {tab === 'screws' && !screws && <div className="assembly-paper">
       <h3>{trialName}</h3>
-      <p>この試作仕様は、支柱・横材・受け材がすべて杉の30 mm角のときに使えます。現在の設計にはビス位置や数量を適用していません。</p>
+      <p>この試作仕様は、支柱・横材・受け材がすべて杉30 mm角の設計で使えます。</p>
       <h4>現在の角材</h4>
       {[units[0].front,rows[0].front,units[0].left[0]].map(p => <p key={p.id}>{p.label}　{p.materialId} ・ {mark(p.cut.width)} mm角</p>)}
       <button className="screw-link" onClick={applyTrial}>3種の角材を杉30 mm角に変更する <span>→</span></button>
@@ -84,6 +85,7 @@ export function AssemblyView({ screws, spare, setSpare, applyTrial, data, tab, s
         <button className="fast-jump" onClick={() => scroll.current?.querySelector('.fast-shop')?.scrollIntoView({ block: 'start' })}>買い出し ↓</button>
       </div>
       <ScrewSummary plan={screws}/>
+      {pitchNotice && <p className="warning mb-2">{pitchNotice}</p>}
       <div className="fast-controls">
         <div className="switcher">{['接合部','全体'].map((v,i) => <button key={v} aria-pressed={zoomJoint === !i}
           onClick={() => { setZoomJoint(!i); select(null) }}>{v}</button>)}</div>

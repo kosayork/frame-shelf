@@ -22,8 +22,8 @@ export const clearanceOptions = [0, 0.5, 1, 1.5, 2]
 
 export const initial: FrameConfig = {
   structureType: 'FRAME',
-  width: 1200, height: 1800, depth: 350, bays: 2,
-  postSize: 40, railSize: 40, crossbarSize: 40, shelfThickness: 18, shelfClearance: 1,
+  width: 1200, height: 1500, depth: 350, bays: 2,
+  postSize: 30, railSize: 30, crossbarSize: 30, shelfThickness: 18, shelfClearance: 1,
   crossbarOverhang: 30, railOverhang: 30,
   shelfLevels: [250, 650, 1050, 1450],
   materials: defaultMaterials,
@@ -65,11 +65,16 @@ export function evenLevels(config: FrameConfig, count: number) {
 export type NumericField = Exclude<keyof FrameConfig, 'structureType' | 'shelfLevels' | 'materials'>
 export type Field = NumericField | `level${number}` | 'shelfLevels'
 export type Issue = { field: Field; message: string }
+export const outerLimits = { width: 1800, height: 1800, depth: 450 } as const
+export function outerLimit(field: Field): number | undefined {
+  if (field === 'width' || field === 'height' || field === 'depth') return outerLimits[field]
+}
+
 const formatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 })
 export const mm = (n: number) => formatter.format(n)
 const epsilon = 1e-8
 
-export function validateConfig(config: FrameConfig) {
+export function validateConfig(config: FrameConfig, { allowOversize = false } = {}) {
   const errors: Issue[] = []
   const warnings: string[] = []
   const fail = (field: Field, message: string) => errors.push({ field, message })
@@ -81,8 +86,11 @@ export function validateConfig(config: FrameConfig) {
   for (const [field, name] of fields) {
     const value = config[field]
     const overhang = field === 'crossbarOverhang' || field === 'railOverhang'
+    const max = outerLimit(field)
     if (!Number.isFinite(value) || (overhang ? value < 0 : value <= 0)) {
       fail(field, name + (overhang ? 'は0以上にしてください。' : 'は正の数で入力してください。'))
+    } else if (!allowOversize && max !== undefined && value > max) {
+      fail(field, `${name}は${max} mm以下にしてください。`)
     }
   }
   const { bays, shelfLevels, height, width, depth } = config

@@ -31,7 +31,8 @@ function decode(raw: string): Project {
   if (data.schemaVersion < 3) config.shelfClearance = 0
   const invalidMaterial = materialsError(config.materials)
   if (invalidMaterial) throw new Error(invalidMaterial)
-  const [error] = validateConfig(config).errors
+  // Open previously valid oversize designs so the user can correct them in settings.
+  const [error] = validateConfig(config, { allowOversize: true }).errors
   if (error) throw new Error(error.message)
   return { name: name.trim(), config: Object.fromEntries(
     Object.keys(initial).map(key => [key, config[key]])

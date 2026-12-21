@@ -51,6 +51,7 @@ details[open] summary svg:last-child { transform: rotate(180deg) }
 .number input::-webkit-inner-spin-button, .number input::-webkit-outer-spin-button { appearance: none; margin: 0 }
 .number input:focus, .project input:focus { outline: 2px solid #24846830; border-color: var(--green) }
 .number input[aria-invalid=true] { border-color: #cf634c; background: #fff8f5 }
+.field-error { color: #a3452b; font-size: 11px; line-height: 1.45 }
 .number span { font-size: 11px; color: #808a90; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); pointer-events: none; font-weight: 400 }
 .help { font-size: 11px; margin-top: 7px; color: var(--mute) }
 .stepper { display: flex; justify-content: space-between; align-items: center }

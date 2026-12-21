@@ -8,7 +8,7 @@ const edited = {
 }
 
 describe('SVG正投影図', () => {
-  it.each([initial, edited, { ...edited, width: 1810.25, crossbarOverhang: 19.25, railOverhang: 31.75 }])(
+  it.each([initial, edited, { ...edited, width: 1790.25, crossbarOverhang: 19.25, railOverhang: 31.75 }])(
     '幅 $width mm の棚で3面の寸法、棚高さ、部材IDが3Dと一致する', config => {
       const { parts, errors } = buildFrame(config)
       expect(errors).toEqual([])

@@ -15,10 +15,10 @@ describe('両側挟み込み型 FRAME', () => {
   it('初期例の42点、カット寸法、外形と柱間隔が一致する', () => {
     expect(parts).toHaveLength(42)
     expect(new Set(parts.map(p => p.id)).size).toBe(42)
-    expect(dimensions(initial).spacing).toBe(510)
+    expect(dimensions(initial).spacing).toBe(525)
     const expected = [
-      ['post', 6, 1800, 40, 40], ['rail', 8, 1200, 40, 40],
-      ['crossbar', 24, 350, 40, 40], ['shelf', 4, 1200, 208, 18],
+      ['post', 6, 1500, 30, 30], ['rail', 8, 1200, 30, 30],
+      ['crossbar', 24, 350, 30, 30], ['shelf', 4, 1200, 228, 18],
     ] as const
     for (const [role, count, length, width, thickness] of expected) {
       const group = parts.filter(p => p.role === role)
@@ -29,7 +29,7 @@ describe('両側挟み込み型 FRAME', () => {
       expect(Math.min(...parts.map(p => p.origin[k]))).toBe(0)
       expect(Math.min(...parts.map(p => p.size[k]))).toBeGreaterThan(0)
     }
-    expect(axes.map(k => Math.max(...parts.map(p => end(p, k))))).toEqual([1200, 1800, 350])
+    expect(axes.map(k => Math.max(...parts.map(p => end(p, k))))).toEqual([1200, 1500, 350])
     expect(detectCollisions(parts)).toEqual([])
   })
 
@@ -72,8 +72,8 @@ describe('両側挟み込み型 FRAME', () => {
   it('突出量を変えても外寸、ID、棚板幅を維持し、前後の突出量で奥行きを調整する', () => {
     const next = generateFrameParts({ ...initial, crossbarOverhang: 12.25, railOverhang: 0 })
     expect(next.map(p => p.id)).toEqual(parts.map(p => p.id))
-    expect(next.find(p => p.role === 'shelf')?.size).toEqual({ x: 1200, y: 18, z: 243.5 })
-    expect(axes.map(k => Math.max(...next.map(p => end(p, k))))).toEqual([1200, 1800, 350])
+    expect(next.find(p => p.role === 'shelf')?.size).toEqual({ x: 1200, y: 18, z: 263.5 })
+    expect(axes.map(k => Math.max(...next.map(p => end(p, k))))).toEqual([1200, 1500, 350])
   })
   it.each([0, 0.5, 1, 1.5, 2])('棚板の前後に各 %s mmの隙間を設け、横材と支柱の配置を保つ', shelfClearance => {
     const config = { ...initial, width: 1800, depth: 300, postSize: 30, railSize: 30, shelfClearance }
@@ -92,24 +92,35 @@ describe('両側挟み込み型 FRAME', () => {
     }
   })
   it('許容される境界接触を干渉と区別し、隣の受け材との接触を通知する', () => {
-    const frame = buildFrame({ ...initial, width: 420, depth: 220, height: 196, shelfLevels: [98, 196] })
+    const frame = buildFrame({ ...initial, width: 330, depth: 180, height: 156, shelfLevels: [78, 156] })
     expect(frame.errors).toEqual([])
     expect(frame.warnings).toHaveLength(1)
     expect(frame.parts).toHaveLength(24)
   })
   it('重なる直方体のIDを返す', () => {
-    const copy = { ...parts[0], id: 'test', origin: { ...parts[0].origin, x: 80 } }
+    const copy = { ...parts[0], id: 'test', origin: { ...parts[0].origin, x: 70 } }
     expect(detectCollisions([parts[0], copy])).toEqual([['P01-F', 'test']])
   })
   it('均等配置は床、各段、天端の空きを揃える', () => {
-    expect(evenLevels(initial, 4)).toEqual([379.6, 759.2, 1138.8, 1518.4])
+    expect(evenLevels(initial, 4)).toEqual([315.6, 631.2, 946.8, 1262.4])
     const levels = evenLevels(initial, 5)
-    expect(levels[0] - 98).toBeCloseTo(initial.height - levels[4])
+    expect(levels[0] - 78).toBeCloseTo(initial.height - levels[4])
     expect(levels[2] - levels[1]).toBeCloseTo(levels[0])
   })
+  it('外寸の上限を含めて受け付け、超過した項目をすべてエラーにする', () => {
+    const limits = { ...initial, width: 1800, height: 1800, depth: 450 }
+    expect(buildFrame(limits).errors).toEqual([])
+    const over = buildFrame({ ...limits, width: 1800.1, height: 1800.1, depth: 450.1 })
+    expect(over.errors).toEqual([
+      { field: 'width', message: '幅は1800 mm以下にしてください。' },
+      { field: 'height', message: '高さは1800 mm以下にしてください。' },
+      { field: 'depth', message: '奥行きは450 mm以下にしてください。' },
+    ])
+    expect(over.parts).toEqual([])
+  })
   it.each([
-    { width: 419 }, { depth: 219 }, { height: 1449 }, { bays: 0 }, { bays: 1.5 },
-    { shelfLevels: [97] }, { shelfLevels: [250, 347] }, { shelfLevels: [600, 300] },
+    { width: 329 }, { depth: 179 }, { height: 1449 }, { bays: 0 }, { bays: 1.5 },
+    { shelfLevels: [77] }, { shelfLevels: [250, 327] }, { shelfLevels: [600, 300] },
     { shelfLevels: [] }, { shelfLevels: [NaN] }, { postSize: -1 }, { railSize: 0 },
     { crossbarSize: Infinity }, { shelfThickness: 0 }, { railOverhang: -1 }, { crossbarOverhang: -1 },
     { shelfClearance: -0.5 }, { shelfClearance: 2.5 }, { shelfClearance: 0.25 },

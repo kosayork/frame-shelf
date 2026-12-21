@@ -1,4 +1,4 @@
-import { screwPlan } from './screws'
+import { screwPlan, trialNotice } from './screws'
 import { ScrewInfo, ScrewMarks, Shopping, ScrewSummary, trialName, trialNote } from './ScrewDetails'
 import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -82,8 +82,9 @@ export function ReportBody({ spare = 10, config, name, parts, warnings, sections
   const used = stocks.filter(s => counts.has(s.id))
   const groups = groupCutList(parts, true)
   const data = assemblyData(parts)
-  const screws = sections.assembly ? screwPlan(data) : null
-  const notes = cautions(data, missing.length, warnings)
+  const screws = sections.assembly ? screwPlan(config, data) : null
+  const pitchNote = sections.assembly ? trialNotice(config) : ''
+  const notes = cautions(data, missing.length, pitchNote ? [...warnings, pitchNote] : warnings)
   const rev = revision(config)
   return <>
     {typeof window !== 'undefined' && 'CSSMarginRule' in window ?

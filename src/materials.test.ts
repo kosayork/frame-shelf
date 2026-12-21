@@ -11,7 +11,7 @@ const materials = { assignments: { ...defaultMaterials.assignments, shelf: stock
 
 describe('カットリスト', () => {
   it('同寸法で同材種なら用途をまたいでまとめ、全IDを一度ずつ保持する', () => {
-    const parts = generateFrameParts({ ...initial, width: 1800 })
+    const parts = generateFrameParts({ ...initial, width: 1500, height: 1500 })
     const groups = groupCutList(parts)
     expect(groups).toHaveLength(3)
     expect(groups[0]).toHaveLength(14)

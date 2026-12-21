@@ -1,13 +1,13 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react'
-import { Canvas, useThree } from '@react-three/fiber'
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react'
+import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import { Edges, Grid, OrbitControls } from '@react-three/drei'
-import { Vector3, OrthographicCamera, PerspectiveCamera } from 'three'
+import { Vector3, OrthographicCamera, PerspectiveCamera, TextureLoader, SRGBColorSpace, type Mesh, type MeshBasicMaterial } from 'three'
 import { Box, ChevronDown, Grid2X2, Maximize, Minus, Mouse, Palette, PersonStanding, Plus, Ruler, X } from 'lucide-react'
 import { Guides, ProjectGuides } from './Dimensions'
 import { palette, timber, wood } from './finish'
 import { labels, type FrameConfig, type Part, type Role } from './frame'
 import { positionCamera, type ShelfCamera } from './render/projection'
-import { figureGeometry, figureHeight, figureLayout, silhouetteColor, type FigureLayout } from './render/figure'
+import { figureGeometry, figureHeight, figureLayout, figureUrls, poseFigure, type FigureLayout } from './render/figure'
 import { centerOf } from './render/layout'
 import { ImageExport, type Preview } from './render/ImageExport'
 import { cutSize } from './format'
@@ -87,10 +87,19 @@ function Camera({ config, parts, joint, step, view, action, preview, figure }: P
 }
 
 function ScaleFigure({ layout }: { layout: FigureLayout }) {
+  const mesh = useRef<Mesh<ReturnType<typeof figureGeometry>, MeshBasicMaterial>>(null)
+  const textures = useLoader(TextureLoader, figureUrls)
+  for (const texture of textures) texture.colorSpace = SRGBColorSpace
   const geometry = useMemo(figureGeometry, [])
   useEffect(() => () => geometry.dispose(), [geometry])
-  return <mesh geometry={geometry} position={layout.position} rotation-y={layout.yaw} castShadow>
-    <meshBasicMaterial color={silhouetteColor} />
+  const eye = useMemo(() => new Vector3(), [])
+  useFrame(({ camera }) => {
+    const person = mesh.current!
+    const index = poseFigure(person, layout, camera.getWorldDirection(eye).negate())
+    person.material.map = textures[index]
+  })
+  return <mesh ref={mesh} geometry={geometry} castShadow>
+    <meshBasicMaterial map={textures[0]} transparent alphaTest={.1} />
   </mesh>
 }
 
@@ -148,7 +157,7 @@ export default function Viewer(props: ViewerProps) {
         shadow-camera-bottom={-span} shadow-camera-far={span * 6} shadow-radius={3} />
       <directionalLight position={[span * 2, span, -span]} intensity={.85} />
       {visible.map(part => <Board key={part.id} added={!!step?.added.has(part)} config={config} part={part} active={selected?.id === part.id} colored={colored} select={select} />)}
-      {figure && <ScaleFigure layout={figure} />}
+      {figure && <Suspense fallback={null}><ScaleFigure layout={figure} /></Suspense>}
       {grid && <Grid args={[span * 6, span * 6]} position={[0, -h / 2 - .3, 0]}
         cellSize={100} sectionSize={500} cellColor="#cbd2d1" sectionColor="#b7bfbd"
         cellThickness={.65} sectionThickness={.95} fadeDistance={span * 1.45} fadeFrom={0} fadeStrength={1.55} />}

@@ -100,8 +100,8 @@ void main() {
     if (kind == 0 && dot(figureFacing, figureFacing) > .5) {
       vec2 p = worldPoint.xz - figureOrigin.xz;
       float across = dot(p, vec2(figureFacing.y, -figureFacing.x));
-      float along = dot(p, figureFacing) - 47. - sign(across) * 22.;
-      vec2 q = vec2(abs(across) - 144., along) / vec2(61., 137.);
+      float along = dot(p, figureFacing);
+      vec2 q = vec2(abs(across + 12.) - 112., along) / vec2(96., 58.);
       color *= 1. - .32 * exp(-dot(q, q)) - .08 * exp(-dot(p, p) / 76000.);
     }
   } else {

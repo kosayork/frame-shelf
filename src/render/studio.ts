@@ -8,7 +8,7 @@ import type { FrameConfig, Part } from '../frame'
 import grainUrl from '../assets/white_oak_veneer_diff_2k.jpg'
 import fragmentShader from './studio.frag.glsl?raw'
 import type { ShelfCamera } from './projection'
-import { figureGeometry, silhouetteColor, type FigureLayout } from './figure'
+import { figureGeometry, figureUrls, poseFigure, type FigureLayout } from './figure'
 import { centerOf, imageSize } from './layout'
 
 const vertexShader = `
@@ -52,7 +52,7 @@ export async function renderStudio(gl: WebGLRenderer, camera: ShelfCamera, confi
     ? new Vector3(0, 0, Math.sign(eye.z) || 1)
     : new Vector3(Math.sign(eye.x), 0, 0)
   const wallDistance = Math.max((wallNormal.x ? w : d) * .5 + Math.min(95, span * .05),
-    figure ? 310 - wallNormal.dot(figure.position) : 0)
+    figure ? 330 - wallNormal.dot(figure.position) : 0)
   const light = wallNormal.clone().add(new Vector3(-.54 * wallNormal.z, .80, .54 * wallNormal.x)).normalize()
   const grain = await new TextureLoader().loadAsync(grainUrl)
   grain.wrapS = grain.wrapT = RepeatWrapping
@@ -64,10 +64,10 @@ export async function renderStudio(gl: WebGLRenderer, camera: ShelfCamera, confi
   const boxes = new DataTexture(data, 2, parts.length, RGBAFormat, FloatType)
   boxes.needsUpdate = true
   const meshes: Mesh<PlaneGeometry | RoundedBoxGeometry, ShaderMaterial>[] = []
-  const person = figure ? new Mesh(figureGeometry(), new MeshBasicMaterial({ color: new Color(silhouetteColor).convertLinearToSRGB() })) : null
+  const person = figure ? new Mesh(figureGeometry(), new MeshBasicMaterial({ transparent: true, alphaTest: .1 })) : null
   const shared = {
     figureOrigin: { value: figure?.position ?? new Vector3() },
-    figureFacing: { value: figure ? new Vector2(Math.sin(figure.yaw), Math.cos(figure.yaw)) : new Vector2() },
+    figureFacing: { value: new Vector2() },
     boxes: { value: boxes }, boxCount: { value: parts.length }, grain: { value: grain },
     wallNormal: { value: wallNormal }, wallDistance: { value: wallDistance }, floorHeight: { value: -h / 2 },
     lightDir: { value: light }, eye: { value: eye }, resolution: { value: new Vector2(width, height) },
@@ -92,8 +92,10 @@ export async function renderStudio(gl: WebGLRenderer, camera: ShelfCamera, confi
       mesh.position.set(...center)
     })
     if (figure && person) {
-      person.position.copy(figure.position)
-      person.rotation.y = figure.yaw
+      const index = poseFigure(person, figure, eye)
+      // This pass writes display RGB directly to the PNG render target.
+      person.material.map = await new TextureLoader().loadAsync(figureUrls[index])
+      shared.figureFacing.value.set(Math.sin(person.rotation.y), Math.cos(person.rotation.y))
       scene.add(person)
     }
     const wall = add(new PlaneGeometry(span * 24, span * 24), -1)
@@ -120,6 +122,7 @@ export async function renderStudio(gl: WebGLRenderer, camera: ShelfCamera, confi
       mesh.material.dispose()
     }
     person?.geometry.dispose()
+    person?.material.map?.dispose()
     person?.material.dispose()
     grain.dispose()
     boxes.dispose()

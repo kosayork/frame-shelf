@@ -211,7 +211,8 @@ export default function Viewer(props: ViewerProps) {
       {selected ? <div className="floating detail pointer-events-auto">
         <b>{selected.label}</b><code>{selected.id}</code>{cutSize(selected)} mm
         <button aria-label="選択解除" onClick={() => select(null)}><X/></button>
-      </div> : figure ? <div className="floating scale-info">
+      </div> : figure ? <div className="floating scale-info" role="img"
+        aria-label={`棚と同じ床に立つ身長 ${figureHeight / 10} cmの人物。棚の高さ ${Number((h / 10).toFixed(4))} cm`}>
         <PersonStanding size={17}/>男性 {figureHeight / 10} cm・約60 kg<i/>棚の高さ {Number((h / 10).toFixed(4))} cm
       </div> : !step && !screwView && <div className="hints flex items-center gap-2">
         <Mouse size={15}/>ドラッグで回転<i/>右ドラッグで移動<i/>スクロールで拡大縮小

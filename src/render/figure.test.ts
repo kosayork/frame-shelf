@@ -44,7 +44,7 @@ it.each([true, false])('棚と全身が透視投影に収まり、床を共有�
   }
 })
 
-it('回転中も線画の正面がカメラを向き、頭頂と靴底の高さは一定', () => {
+it('回転中も人物の正面がカメラを向き、頭頂と靴底の高さは一定', () => {
   const layout = figureLayout(initial, false)
   const mesh = new Mesh(geometry)
   for (const eye of [new Vector3(-1, .6, -1), new Vector3(1, .2, 0)]) {

@@ -17,7 +17,7 @@ interface Props {
   figure: FigureLayout | null
 }
 
-type Capture = { filename: string; render: () => Promise<Blob> }
+type Capture = { filename: string; description: string; render: () => Promise<Blob> }
 type Picture = { url: string; width: number; height: number }
 
 function ExportPreview({ capture, close }: { capture: Capture; close: () => void }) {
@@ -75,7 +75,7 @@ function ExportPreview({ capture, close }: { capture: Capture; close: () => void
           e.currentTarget.scrollBy(-e.movementX, -e.movementY)
         }
       }}>
-      {picture ? <img className={zoom ? 'actual-size' : ''} src={picture.url} draggable={false} alt="木目と影を反映した完成イメージ" />
+      {picture ? <img className={zoom ? 'actual-size' : ''} src={picture.url} draggable={false} alt={capture.description} />
         : failed ? <p role="alert">画像を作成できませんでした。3Dに戻ってもう一度お試しください。</p>
         : <p role="status"><LoaderCircle size={20} className="animate-spin"/>木目と影を描画しています…</p>}
     </div>
@@ -103,6 +103,7 @@ export function ImageExport({ preview, name, config, parts, joint, figure }: Pro
     const camera = current?.camera.clone()
     setCapture({
       filename: imageName(name, joint),
+      description: figure ? '木目と影を反映した棚と、隣に立つ身長170 cmの比較用人物' : '木目と影を反映した完成イメージ',
       async render() {
         if (!current || !camera) throw new Error('3Dプレビューの準備ができていません')
         const { renderStudio } = await import('./studio')

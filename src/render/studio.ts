@@ -70,6 +70,7 @@ export async function renderStudio(gl: WebGLRenderer, camera: ShelfCamera, confi
     figureFacing: { value: new Vector2() },
     boxes: { value: boxes }, boxCount: { value: parts.length }, grain: { value: grain },
     wallNormal: { value: wallNormal }, wallDistance: { value: wallDistance }, floorHeight: { value: -h / 2 },
+    shelfThickness: { value: config.shelfThickness },
     lightDir: { value: light }, eye: { value: eye }, resolution: { value: new Vector2(width, height) },
   }
   function add(geometry: PlaneGeometry | RoundedBoxGeometry, kind: number, index = -1) {

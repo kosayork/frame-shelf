@@ -1,14 +1,15 @@
 import { PlaneGeometry, Vector3, type Object3D } from 'three'
 import type { FrameConfig } from '../frame'
-import personUrl from '../assets/scale-person.svg'
+import personUrl from '../assets/scale-person.png'
 import planUrl from '../assets/scale-person-top.svg'
 
 export const figureHeight = 1700
 export const figureUrls = [personUrl, planUrl]
-const figureWidth = figureHeight * 320 / 870
+// Original Digital Agency s_human22.png, measured from crown to soles.
+const figureWidth = figureHeight * 1601 / 5005
 const planDepth = figureWidth * 210 / 320
 
-// The SVG viewBox runs from crown to soles, with the origin at floor level.
+// The plane runs from the soles at floor level to the crown.
 export function figureGeometry() {
   return new PlaneGeometry(figureWidth, figureHeight).translate(0, figureHeight / 2, 0)
 }

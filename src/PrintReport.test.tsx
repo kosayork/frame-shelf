@@ -25,7 +25,7 @@ describe('印刷用の資料', () => {
       expect(text).toContain(label)
   })
   it('規格なしのときも未割当部材をIDと理由付きで表示する', () => {
-    const text = report(initial)
+    const text = report({ ...initial, materials: { ...initial.materials, stocks: [] } })
     const missing = text.split('未割当　42点')[1]
     expect(missing).toContain('材種・厚さ')
     for (const part of buildFrame(initial).parts) expect(missing).toContain(part.id)

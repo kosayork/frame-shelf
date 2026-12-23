@@ -7,9 +7,11 @@ import { parseProject, serialize } from './projects'
 import { ReportBody } from './PrintReport'
 import { allSections, storeSections } from './PrintOptions'
 import { ScrewMarks, Shopping, trialName } from './ScrewDetails'
+import { legacyMaterials } from './materials'
 
 const trial = { ...initial, ...cedarTrial(initial), width:1800, height:1500, depth:400,
   shelfThickness:12, bays:3, shelfLevels:[150,580,1010,1440] }
+const otherTimber = { ...initial, materials: legacyMaterials }
 function plan(config: FrameConfig) {
   const { parts, errors } = buildFrame(config)
   expect(errors).toEqual([])
@@ -58,7 +60,8 @@ describe('杉30角の片側接合', () => {
     expect(data.joints[1].pins[3].tip.z).toBeLessThan(data.joints[1].pins[3].head.z)
   })
   it('断面または材種の異なる設計に試作仕様を流用しない', () => {
-    expect(plan(initial)).toBeNull()
+    expect(plan(otherTimber)).toBeNull()
+    expect(plan(initial)?.pins).toHaveLength(96)
     for (const field of ['railSize','postSize','crossbarSize']) expect(plan({...trial,[field]:40})).toBeNull()
     for (const role of ['post','rail','crossbar']) expect(plan({...trial,materials:{
       stocks:[],assignments:{...trial.materials.assignments,[role]:'角材'},
@@ -82,14 +85,15 @@ describe('杉30角の片側接合', () => {
     expect(trialNotice(wide)).toContain('825 mm')
     expect(plan(wide)?.pins).toHaveLength(96)
     expect(trialNotice(trial)).toBe('')
-    expect(trialNotice({ ...initial, width:1800 })).toBe('')
+    expect(trialNotice({ ...otherTimber, width:1800 })).toBe('')
   })
   it('保存形式・木取り用の規格を維持し、JSONで復元した場合も同じ位置・数量になる', () => {
     const restored = parseProject(serialize({ name:'杉30角', config:trial })).config
     expect(revision(restored)).toBe(revision(trial))
     expect(plan(restored)).toEqual(plan(trial))
     expect(trial.materials.stocks).toBe(initial.materials.stocks)
-    expect(initial.materials.assignments.post).toBe('角材')
+    expect(cedarTrial(otherTimber).materials?.assignments.post).toBe('杉')
+    expect(otherTimber.materials.assignments.post).toBe('角材')
   })
   it('組み立て資料のみに画面と同じ墨付け・予備率を出力', () => {
     const data=plan(trial)!
@@ -98,7 +102,7 @@ describe('杉30角の片側接合', () => {
     expect(print(trial)).toContain(renderToStaticMarkup(<ScrewMarks plan={data}/>))
     expect(print(trial)).toContain(renderToStaticMarkup(<Shopping plan={data} spare={15}/>))
     expect(print(trial,storeSections)).not.toContain(trialName)
-    expect(print(initial)).not.toContain(trialName)
+    expect(print(otherTimber)).not.toContain(trialName)
     const wide = { ...trial, bays:2 }
     expect(print(wide)).toContain(trialNotice(wide))
     expect(print(wide,storeSections)).not.toContain(trialNotice(wide))

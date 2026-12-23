@@ -19,9 +19,25 @@ export type Stock = {
 
 export type Materials = { assignments: Record<Role, string>; stocks: Stock[] }
 
-export const defaultMaterials: Materials = {
+// Schema v1 projects predate stock settings.
+export const legacyMaterials: Materials = {
   assignments: { post: '角材', rail: '角材', crossbar: '角材', shelf: '合板' },
   stocks: [],
+}
+
+export const defaultMaterials: Materials = {
+  assignments: { post: '杉', rail: '杉', crossbar: '杉', shelf: 'ラワン合板' },
+  stocks: [
+    {
+      id: 'sugi-1820-30-30', name: '杉30角', kind: 'linear', materialId: '杉',
+      length: 1820, width: 30, thickness: 30, kerf: 3, trimStart: 0, trimEnd: 0, allowRotation: false,
+    },
+    {
+      id: 'lauan-1820-910-18', name: 'ラワン合板18 mm', kind: 'sheet', materialId: 'ラワン合板',
+      length: 1820, width: 910, thickness: 18, kerf: 3, trimStart: 0, trimEnd: 0,
+      allowRotation: false, grainAxis: 'length',
+    },
+  ],
 }
 
 const nameOK = (s: unknown) => typeof s === 'string' && s.trim() === s && s.length > 0 && s.length <= 60

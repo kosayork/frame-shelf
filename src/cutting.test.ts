@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { generateFrameParts, initial, type Part } from './frame'
-import { materialsError, defaultMaterials, type Stock } from './materials'
+import { materialsError, defaultMaterials, legacyMaterials, type Stock } from './materials'
 import { parseProject, serialize } from './projects'
 import { planCuts, usage, type Layout, type Rect } from './cutting'
 import example from '../docs/cutting-example.json'
 
 // These cuts are checked against 40 mm stock and 208 mm-deep shelves.
-const frame = generateFrameParts({ ...initial, postSize: 40, railSize: 40, crossbarSize: 40 })
+const frame = generateFrameParts({ ...initial, postSize: 40, railSize: 40, crossbarSize: 40, materials: legacyMaterials })
 const timber: Stock = {
   kind: 'linear', id: 't', name: '角材', materialId: '角材', length: 1820,
   width: 40, thickness: 40, kerf: 3, trimStart: 0, trimEnd: 0, allowRotation: false,

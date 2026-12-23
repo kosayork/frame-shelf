@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { generateFrameParts, initial } from './frame'
-import { defaultMaterials, groupCutList, materialsError, type Stock } from './materials'
+import { buildFrame, generateFrameParts, initial } from './frame'
+import { defaultMaterials, groupCutList, legacyMaterials, materialsError, type Stock } from './materials'
+import { planCuts } from './cutting'
 import { parseProject, serialize } from './projects'
 
 const stock: Stock = {
@@ -30,14 +31,28 @@ describe('カットリスト', () => {
 })
 
 describe('材料設定と保存', () => {
+  it('初期設計は指定の杉材とラワン合板で全点を木取りできる', () => {
+    const { parts, errors } = buildFrame(initial)
+    expect(errors).toEqual([])
+    expect(materialsError(initial.materials)).toBe('')
+    expect(initial.materials.assignments).toEqual({ post: '杉', rail: '杉', crossbar: '杉', shelf: 'ラワン合板' })
+    expect(initial.materials.stocks.map(s => [s.materialId, s.length, s.width, s.thickness])).toEqual([
+      ['杉', 1820, 30, 30],
+      ['ラワン合板', 1820, 910, 18],
+    ])
+    expect(parts).toHaveLength(42)
+    const plan = planCuts(parts, initial.materials.stocks)
+    expect(plan.missing).toEqual([])
+    expect(initial.materials.stocks.map(s => plan.counts.get(s.id))).toEqual([18, 2])
+  })
   it('旧版には標準材種と空の原材料一覧を補い、カット寸法とIDを変えない', () => {
     const data = JSON.parse(serialize({ name: '旧版', config: initial }))
     delete data.config.materials
     delete data.config.shelfClearance
     data.schemaVersion = 1
     const { config } = parseProject(JSON.stringify(data))
-    expect(config.materials).toEqual(defaultMaterials)
-    expect(generateFrameParts(config)).toEqual(generateFrameParts({ ...initial, shelfClearance: 0 }))
+    expect(config.materials).toEqual({ assignments: { post: '角材', rail: '角材', crossbar: '角材', shelf: '合板' }, stocks: [] })
+    expect(generateFrameParts(config)).toEqual(generateFrameParts({ ...initial, shelfClearance: 0, materials: legacyMaterials }))
   })
   it('材種と原材料規格をJSONで復元すると部材のIDと材料が一致する', () => {
     const project = { name: '棚', config: { ...initial, materials } }

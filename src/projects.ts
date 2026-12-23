@@ -1,4 +1,4 @@
-import { defaultMaterials, materialsError } from './materials'
+import { legacyMaterials, materialsError } from './materials'
 import { initial, validateConfig, type FrameConfig } from './frame'
 
 export const defaultName = 'オープンシェルフ 01'
@@ -26,7 +26,7 @@ function decode(raw: string): Project {
   if (typeof name !== 'string' || !name.trim() || name.length > 40 ||
       config?.structureType !== 'FRAME' || !Array.isArray(config.shelfLevels))
     throw new Error('設計名または棚の設定が正しくありません。')
-  if (data.schemaVersion === 1) config.materials = defaultMaterials
+  if (data.schemaVersion === 1) config.materials = legacyMaterials
   // Older designs filled the entire opening. Preserve their cut dimensions.
   if (data.schemaVersion < 3) config.shelfClearance = 0
   const invalidMaterial = materialsError(config.materials)
